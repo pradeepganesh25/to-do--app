@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Colorful To-Do App</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: #fff;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+
+    input {
+      width: 65%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+      margin-right: 10px;
+    }
+
+    button {
+      padding: 12px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.2s, background 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .add-btn {
+      background: #ff9f43;
+      color: #fff;
+    }
+
+    h2 {
+      margin-top: 25px;
+      font-size: 1.5rem;
+      color: #ffeaa7;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.2);
+      margin-bottom: 12px;
+      padding: 15px;
+      border-radius: 12px;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .time {
+      font-size: 12px;
+      color: #f1f1f1;
+    }
+
+    .actions button {
+      margin-left: 6px;
+      font-size: 14px;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .actions .complete {
+      background: #55efc4;
+      color: #2d3436;
+    }
+
+    .actions .edit {
+      background: #ffeaa7;
+      color: #2d3436;
+    }
+
+    .actions .delete {
+      background: #ff7675;
+      color: #fff;
+    }
+
+    /* Different section colors */
+    #pendingList li {
+      border-left: 6px solid #fdcb6e;
+    }
+
+    #completedList li {
+      border-left: 6px solid #00b894;
+    }
+  </style>
+</head>
+<body>
+  <h1>To-Do App</h1>
+  <div class="container">
+    <input type="text" id="taskInput" placeholder="Enter a task..." />
+    <button class="add-btn" onclick="addTask()">➕ Add Task</button>
+
+    <h2>⏳ Pending Tasks</h2>
+    <ul id="pendingList"></ul>
+
+    <h2>✅ Completed Tasks</h2>
+    <ul id="completedList"></ul>
+  </div>
+
+  <script>
+    function getTime() {
+      const now = new Date();
+      return now.toLocaleString();
+    }
+
+    function addTask() {
+      const taskInput = document.getElementById("taskInput");
+      const taskText = taskInput.value.trim();
+
+      if (taskText === "") {
+        alert("Please enter a task!");
+        return;
+      }
+
+      const li = createTaskElement(taskText, "pending");
+      document.getElementById("pendingList").appendChild(li);
+      taskInput.value = "";
+    }
+
+    function createTaskElement(text, status) {
+      const li = document.createElement("li");
+
+      const details = document.createElement("div");
+      const taskSpan = document.createElement("span");
+      taskSpan.textContent = text;
+
+      const time = document.createElement("div");
+      time.classList.add("time");
+      time.textContent = "Added: " + getTime();
+
+      details.appendChild(taskSpan);
+      details.appendChild(time);
+
+      const actions = document.createElement("div");
+      actions.classList.add("actions");
+
+      if (status === "pending") {
+        const completeBtn = document.createElement("button");
+        completeBtn.textContent = "✔ Done";
+        completeBtn.classList.add("complete");
+        completeBtn.onclick = () => completeTask(li, text);
+        actions.appendChild(completeBtn);
+      }
+
+      const editBtn = document.createElement("button");
+      editBtn.textContent = "✎ Edit";
+      editBtn.classList.add("edit");
+      editBtn.onclick = () => editTask(taskSpan);
+      actions.appendChild(editBtn);
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "🗑 Delete";
+      deleteBtn.classList.add("delete");
+      deleteBtn.onclick = () => li.remove();
+      actions.appendChild(deleteBtn);
+
+      li.appendChild(details);
+      li.appendChild(actions);
+
+      return li;
+    }
+
+    function completeTask(li, text) {
+      li.remove();
+      const completedLi = createTaskElement(text, "completed");
+
+      const completedTime = completedLi.querySelector(".time");
+      completedTime.textContent = "Completed: " + getTime();
+
+      document.getElementById("completedList").appendChild(completedLi);
+    }
+
+    function editTask(taskSpan) {
+      const newTask = prompt("Edit task:", taskSpan.textContent);
+      if (newTask && newTask.trim() !== "") {
+        taskSpan.textContent = newTask.trim();
+      }
+    }
+  </script>
+</body>
+</html>
